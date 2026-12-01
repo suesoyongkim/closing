@@ -47,25 +47,15 @@
     textarea { display:block; width:100%; min-height:84px; resize:vertical; padding:13px; border:1px solid #eee; background:var(--field); border-radius:8px; outline:0; color:#111; line-height:1.6; font-size:14px; }
     textarea:focus { border-color:#aaa; background:#fff; }
     textarea::placeholder { color:#aaa; }
-    .report-card { padding:0 0 10px; border-top:1px solid var(--line); }
-    .report-head { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; padding:21px 0; }
-    .report-head::-webkit-details-marker { display:none; }
-    .report-head h2 { font-size:14px; font-weight:650; }
-    .pill { color:#999; font-size:12px; }
-    .report-card[open] .pill { display:none; }
-    .report-card[open] .report-head { border-bottom:1px solid var(--line); }
-    pre { padding:18px 1px 23px; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.9 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; color:#454545; user-select:text; -webkit-user-select:text; }
-    details.history { border-top:1px solid var(--line); margin-top:8px; }
-    details.history summary { display:flex; align-items:center; gap:4px; list-style:none; cursor:pointer; padding:20px 0; color:#666; font-size:13px; font-weight:600; }
-    details.history summary::-webkit-details-marker { display:none; }
-    details.history summary::after { content:'⌄'; margin-left:auto; font-size:18px; font-weight:400; }
-    details.history[open] summary::after { transform:rotate(180deg); }
-    .history-list { border-top:1px solid var(--line); padding:8px 0 12px; }
-    .history-row { display:flex; align-items:center; gap:10px; padding:6px 0; }
-    .history-open { text-align:left; flex:1; padding:10px 11px; border:1px solid #eee; border-radius:7px; background:#fafafa; font-size:13px; font-weight:600; color:#222; }
-    .history-open small { display:block; font-size:11px; color:#777; margin-top:3px; font-weight:400; }
-    .history-delete { padding:10px 4px; background:none; border:0; font-size:12px; color:#999; }
-    .no-history { color:#999; font-size:12px; padding:12px 0; }
+    .report-card { padding:26px 0 10px; border-top:1px solid var(--line); }
+    .report-edit-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .report-edit-head h2 { font-size:17px; }
+    .rebuild { flex:0 0 auto; background:#f5f5f5; color:#444; border:1px solid #e8e8e8; border-radius:7px; padding:9px 12px; font-size:12px; font-weight:650; }
+    .rebuild:active { background:#ebebeb; }
+    .report-help { color:#888; font-size:12px; line-height:1.55; margin:10px 0 14px; }
+    #preview { min-height:520px; padding:16px 13px; background:#fafafa; color:#333; font-size:13px; line-height:1.85; letter-spacing:0; tab-size:2; }
+    #preview:focus { background:#fff; }
+    .editor-status { min-height:18px; color:#8c8c8c; font-size:11px; line-height:1.5; margin:9px 1px 0; }
     .foot-help { margin:17px 0 0; color:#a0a0a0; font-size:11px; line-height:1.7; text-align:center; }
     .bottom-bar { position:fixed; z-index:10; bottom:0; left:0; right:0; padding:12px max(22px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left)); border-top:1px solid #eee; background:rgba(255,255,255,.97); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
     .bottom-inner { max-width:476px; display:flex; gap:9px; margin:auto; }
@@ -82,13 +72,13 @@
   <main class="app">
     <header class="hero">
       <h1>마감 정산</h1>
-      <p class="hero-desc">정산 날짜와 숫자를 입력하고 복사하세요.</p>
+      <p class="hero-desc">정산 내용을 입력한 뒤, 복사할 문구도 직접 수정할 수 있어요.</p>
       <div class="date-wrap">
         <label class="date-label" for="reportDate">정산 날짜</label>
         <input type="date" id="reportDate" aria-label="정산 날짜">
         <button type="button" class="today-button" id="todayButton" aria-label="정산 날짜를 오늘로 변경">오늘</button>
       </div>
-      <div class="auto-status"><span class="dot"></span><span id="saveStatus">이 기기에 자동 저장돼요</span></div>
+      <div class="auto-status"><span class="dot"></span><span>입력 내용은 저장되지 않아요</span></div>
     </header>
 
     <section class="section" aria-labelledby="sales-title">
@@ -121,18 +111,27 @@
       </div>
     </section>
 
+    <section class="section" aria-labelledby="camera-title">
+      <div class="section-title"><h2 id="camera-title">카메라 판매</h2><span class="hint">없으면 '없음'으로 출력</span></div>
+      <textarea data-key="camera" placeholder="카메라 판매 내역 입력 (없으면 비워 두세요)"></textarea>
+    </section>
+
     <section class="section" aria-labelledby="note-title">
       <div class="section-title"><h2 id="note-title">특이사항</h2><span class="hint">없으면 '없음'으로 출력</span></div>
       <textarea data-key="note" placeholder="특이사항 입력 (없으면 비워 두세요)"></textarea>
     </section>
 
-    <details class="report-card" aria-labelledby="preview-title">
-      <summary class="report-head"><h2 id="preview-title">복사될 내용 미리보기</h2><span class="pill">펼치기 ⌄</span></summary>
-      <pre id="preview"></pre>
-    </details>
+    <section class="report-card" aria-labelledby="preview-title">
+      <div class="report-edit-head">
+        <h2 id="preview-title">복사할 내용</h2>
+        <button type="button" class="rebuild" id="rebuildButton">입력값 다시 반영</button>
+      </div>
+      <p class="report-help">아래 문구를 직접 수정할 수 있어요. 수정한 내용 그대로 복사됩니다.</p>
+      <textarea id="preview" aria-label="복사할 마감 정산 문구 편집" spellcheck="false"></textarea>
+      <p class="editor-status" id="editorStatus" aria-live="polite"></p>
+    </section>
 
-    <details class="history"><summary>이전에 저장한 정산 <span id="historyCount" style="margin-left:5px;color:#999;font-size:11px;font-weight:400"></span></summary><div class="history-list" id="historyList"></div></details>
-    <p class="foot-help">날짜별로 자동 저장되며, 다른 날짜를 선택하면 새 양식이 열려요.<br>저장 내용은 현재 브라우저에만 보관됩니다.</p>
+    <p class="foot-help">12월 1일 예시값이 입력돼 있어요. 새로고침하면 예시로 돌아가며 내용은 저장되지 않아요.</p>
   </main>
 
   <div class="bottom-bar"><div class="bottom-inner"><button class="reset" id="clearButton" type="button">초기화</button><button class="copy" id="copyButton" type="button">전체 복사</button></div></div>
@@ -141,14 +140,14 @@
   <script>
     (() => {
       'use strict';
-      const PREFIX = 'weeklyCloseout:v1:';
-      const keys = ['card','cash','voucher','refund','idPhoto','passport','profile','imagePhoto','selfPhoto','people1','editExtra','people2','timeExtra','note'];
-      const amountKeys = ['card','cash','voucher','refund'];
+      const keys = ['card','cash','voucher','refund','idPhoto','passport','profile','imagePhoto','selfPhoto','people1','editExtra','people2','timeExtra','camera','note'];
       const photoKeys = ['idPhoto','passport','profile','imagePhoto','selfPhoto'];
-      const initial = () => Object.fromEntries(keys.map(k => [k, '']));
+      const emptyData = () => Object.fromEntries(keys.map(k => [k, '']));
+      const sampleData = () => ({...emptyData(), card:'200800', cash:'0', voucher:'0', refund:'0', idPhoto:'1', passport:'4'});
+      const sampleDate = '2026-12-01';
       const dateInput = document.getElementById('reportDate');
       const preview = document.getElementById('preview');
-      const status = document.getElementById('saveStatus');
+      const editorStatus = document.getElementById('editorStatus');
       const allInputs = [...document.querySelectorAll('[data-key]')];
       const money = n => Number(n || 0).toLocaleString('ko-KR');
       const num = str => Number(String(str ?? '').replace(/[^0-9]/g, '')) || 0;
@@ -158,94 +157,129 @@
         return `${y}년 ${m}월 ${d}일`;
       };
       const isoLocal = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-      let date = isoLocal(new Date());
-      let data = initial();
+      let date = sampleDate;
+      let data = sampleData();
+      let manuallyEdited = false;
       let toastTimer;
-      const load = d => {
-        try {
-          const saved = JSON.parse(localStorage.getItem(PREFIX+d) || 'null');
-          return saved && typeof saved==='object' ? {...initial(), ...saved} : initial();
-        } catch { return initial(); }
-      };
+
       const formatInputs = () => allInputs.forEach(el => {
         const k = el.dataset.key;
-        el.value = k === 'note' ? data[k] : (data[k] === '' ? '' : money(num(data[k])));
+        el.value = k === 'note' || k === 'camera' ? data[k] : (data[k] === '' ? '' : money(num(data[k])));
       });
+      const bulletLines = str => {
+        const lines = str.trim().split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        return (lines.length ? lines : ['없음']).map(line => `*${line}`).join('\n');
+      };
       const reportText = () => {
         const total = num(data.card) + num(data.cash) + num(data.voucher) - num(data.refund);
         const count = k => data[k] === '' ? '' : money(num(data[k]));
-        const note = data.note.trim() || '없음';
-        return `마감 정산\n\n${dateLabel(date)}\n\n- 매출보고\n\n카드 : ${money(num(data.card))}원\n현금 : ${money(num(data.cash))}원\n상품권 : ${money(num(data.voucher))}원\n\n환불 : ${money(num(data.refund))}원\n\n총 매출 : ${money(total)}원\n\n- 촬영내역\n\n증명사진 : ${count('idPhoto')}\n여권사진 : ${count('passport')}\n프로필사진 : ${count('profile')}\n이미지사진 : ${count('imagePhoto')}\n셀프사진 : ${count('selfPhoto')}\n\n—————————\n인원 추가 : ${count('people1')}\n수정 추가 : ${count('editExtra')}\n인화 추가 : ${count('people2')}\n시간 추가 : ${count('timeExtra')}\n\n- 특이사항\n\n${note}`;
+        return `마감 정산
+
+${dateLabel(date)}
+
+• 매출보고
+
+카드 : ${money(num(data.card))}원
+현금 : ${money(num(data.cash))}원
+상품권 : ${money(num(data.voucher))}원
+
+환불 : ${money(num(data.refund))}원
+
+총 매출 : ${money(total)}원
+
+• 촬영내역
+
+증명사진 : ${count('idPhoto')}
+여권사진 : ${count('passport')}
+프로필사진 : ${count('profile')}
+이미지사진 : ${count('imagePhoto')}
+셀프사진 : ${count('selfPhoto')}
+—————————
+인원 추가 : ${count('people1')}
+수정 추가 : ${count('editExtra')}
+인화 추가 : ${count('people2')}
+시간 추가 : ${count('timeExtra')}
+
+- 카메라 판매
+
+${bulletLines(data.camera)}
+
+• 특이사항
+
+${bulletLines(data.note)}`;
+      };
+      const updateStatus = () => {
+        editorStatus.textContent = manuallyEdited
+          ? '직접 편집 중 · 위 입력값을 변경해도 복사 문구는 유지돼요. 다시 반영하려면 오른쪽 버튼을 누르세요.'
+          : '위의 입력 내용이 복사 문구에 자동으로 반영돼요.';
       };
       const render = () => {
         const total = num(data.card) + num(data.cash) + num(data.voucher) - num(data.refund);
         document.getElementById('grandTotal').textContent = money(total) + '원';
         document.getElementById('photoTotal').textContent = '총 ' + money(photoKeys.reduce((a,k) => a+num(data[k]),0)) + '건';
-        preview.textContent = reportText();
+        if (!manuallyEdited) preview.value = reportText();
+        updateStatus();
+      };
+      const rebuildPreview = () => {
+        manuallyEdited = false;
+        render();
       };
       const showToast = message => {
         const t=document.getElementById('toast');
         t.textContent=message; t.classList.add('show');
         clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2300);
       };
-      const save = () => {
-        try { localStorage.setItem(PREFIX+date, JSON.stringify(data)); status.textContent='저장 완료 · 이 기기에 보관됨'; }
-        catch { status.textContent='저장 실패 · 브라우저 저장 공간 확인'; showToast('자동 저장이 되지 않았어요'); }
-        drawHistory();
+      // 이전 버전에서 저장된 마감 정산 기록도 기기에서 삭제합니다.
+      const removeOldSavedReports = () => {
+        try {
+          const oldKeys = [];
+          for (let i=0; i<localStorage.length; i++) {
+            const k=localStorage.key(i);
+            if (k && k.startsWith('weeklyCloseout:v1:')) oldKeys.push(k);
+          }
+          oldKeys.forEach(k => localStorage.removeItem(k));
+        } catch {}
       };
       const switchDate = next => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(next)) return;
-        date=next; dateInput.value=next; data=load(next); formatInputs(); render();
-        status.textContent='이 기기에 자동 저장돼요';
-        drawHistory();
+        date = next;
+        dateInput.value = next;
+        render();
       };
-      const drawHistory = () => {
-        const dates=[];
-        try {
-          for (let i=0;i<localStorage.length;i++) { const k=localStorage.key(i); if(k && k.startsWith(PREFIX)) dates.push(k.slice(PREFIX.length)); }
-        } catch {}
-        dates.sort().reverse();
-        document.getElementById('historyCount').textContent=`${dates.length}개`;
-        const list=document.getElementById('historyList');
-        list.replaceChildren();
-        if (!dates.length) { const div=document.createElement('div'); div.className='no-history'; div.textContent='아직 저장된 기록이 없어요.'; list.append(div); return; }
-        for (const d of dates) {
-          const item=load(d);
-          const total=num(item.card)+num(item.cash)+num(item.voucher)-num(item.refund);
-          const row=document.createElement('div'); row.className='history-row';
-          const open=document.createElement('button'); open.className='history-open'; open.type='button';
-          open.textContent=dateLabel(d)+(d===date?' · 현재 보고서':'');
-          const detail=document.createElement('small'); detail.textContent=`총 매출 ${money(total)}원`; open.append(detail);
-          open.addEventListener('click',()=>{ switchDate(d); window.scrollTo({top:0,behavior:'smooth'}); });
-          const del=document.createElement('button'); del.className='history-delete'; del.type='button'; del.textContent='삭제'; del.setAttribute('aria-label',dateLabel(d)+' 기록 삭제');
-          del.addEventListener('click',()=>{
-            if (!confirm(`${dateLabel(d)} 기록을 삭제할까요?`)) return;
-            try { localStorage.removeItem(PREFIX+d); } catch {}
-            if(d===date){ data=initial(); formatInputs(); render(); status.textContent='저장된 내용 없음'; }
-            drawHistory(); showToast('기록을 삭제했어요');
-          });
-          row.append(open,del); list.append(row);
-        }
+      const resetForm = (useSample = false) => {
+        data = useSample ? sampleData() : emptyData();
+        date = useSample ? sampleDate : date;
+        dateInput.value = date;
+        manuallyEdited = false;
+        formatInputs();
+        render();
       };
       allInputs.forEach(el => {
         const k=el.dataset.key;
         el.addEventListener('input',()=>{
-          if(k==='note') data[k]=el.value;
+          if(k==='note' || k==='camera') data[k]=el.value;
           else {
             data[k]=clean(el.value);
             el.value=data[k] === '' ? '' : money(num(data[k]));
           }
-          render(); save();
+          render();
         });
-        if(k!=='note') el.addEventListener('focus',()=>{ if(el.value==='0') el.select(); });
+        if(k!=='note' && k!=='camera') el.addEventListener('focus',()=>{ if(el.value==='0') el.select(); });
+      });
+      preview.addEventListener('input', () => {
+        manuallyEdited = true;
+        updateStatus();
+      });
+      document.getElementById('rebuildButton').addEventListener('click', () => {
+        if (manuallyEdited && !confirm('직접 수정한 문구를 지우고 위 입력값으로 다시 만들까요?')) return;
+        rebuildPreview();
+        showToast('입력값을 다시 반영했어요');
       });
       dateInput.addEventListener('change',()=>switchDate(dateInput.value));
-      document.getElementById('todayButton').addEventListener('click',()=>{
-        switchDate(isoLocal(new Date()));
-      });
+      document.getElementById('todayButton').addEventListener('click',()=>switchDate(isoLocal(new Date())));
       document.getElementById('clearButton').addEventListener('click',()=>{
         if(!confirm(`${dateLabel(date)}의 입력 내용을 모두 초기화할까요?`)) return;
-        data=initial(); formatInputs(); render(); save(); showToast('입력 내용을 초기화했어요');
+        resetForm(); showToast('입력 내용을 초기화했어요');
       });
       const copyFallback = str => {
         const temp=document.createElement('textarea');
@@ -257,14 +291,28 @@
         return ok;
       };
       document.getElementById('copyButton').addEventListener('click',async()=>{
-        const text=reportText();
+        const text=preview.value;
         let copied=false;
         try { if(navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); copied=true; } } catch {}
         if (!copied) copied=copyFallback(text);
-        if(copied){ showToast('복사 완료! 카톡 등에 붙여넣으세요'); const btn=document.getElementById('copyButton'); btn.textContent='✓ 복사 완료'; setTimeout(()=>{btn.textContent='전체 복사';},1800); }
-        else { preview.scrollIntoView({behavior:'smooth',block:'center'}); const selection=window.getSelection(); const range=document.createRange(); range.selectNodeContents(preview); selection.removeAllRanges(); selection.addRange(range); showToast('미리보기 글을 길게 눌러 복사해 주세요'); }
+        if(copied){
+          showToast('복사 완료! 카톡 등에 붙여넣으세요');
+          const btn=document.getElementById('copyButton');
+          btn.textContent='✓ 복사 완료';
+          setTimeout(()=>{btn.textContent='전체 복사';},1800);
+        } else {
+          preview.scrollIntoView({behavior:'smooth',block:'center'});
+          preview.focus(); preview.select();
+          showToast('글을 선택했어요. 직접 복사해 주세요');
+        }
       });
-      switchDate(date);
+      removeOldSavedReports();
+      resetForm(true);
+      // Safari 등에서 새로고침 시 이전 폼 입력값을 복구하는 상황을 방지합니다.
+      window.addEventListener('pageshow', event => {
+        const nav = performance.getEntriesByType?.('navigation')?.[0];
+        if (event.persisted || nav?.type === 'reload') resetForm(true);
+      });
     })();
   </script>
 </body>
